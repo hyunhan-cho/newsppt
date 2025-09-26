@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>뉴스 기사 토픽 분석 과정</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+        }
+        .slide {
+            display: none;
+            min-height: 80vh;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+        /* Syntax Highlighting Styles */
+        pre {
+            background-color: #1E293B; /* slate-800 */
+            color: #F8FAFC; /* slate-50 */
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .code-keyword { color: #A5B4FC; } /* indigo-300 */
+        .code-string { color: #FBCFE8; } /* pink-200 */
+        .code-comment { color: #64748B; } /* slate-500 */
+        .code-function { color: #6EE7B7; } /* emerald-300 */
+        .code-variable { color: #BAE6FD; } /* sky-200 */
+        .code-number { color: #FCD34D; } /* amber-300 */
+
+        .slide-title {
+            @apply text-4xl font-bold text-slate-800 mb-2;
+        }
+        .slide-subtitle {
+            @apply text-xl text-slate-500 mb-10;
+        }
+        .bullet-point {
+            @apply flex items-start mb-4 text-lg text-slate-700;
+        }
+        .bullet-icon {
+            @apply w-6 h-6 mr-3 mt-1 text-blue-500 flex-shrink-0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 md:p-8">
+
+    <div class="w-full max-w-6xl bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        <!-- Slides Container -->
+        <div id="slides-container" class="relative">
+            
+            <!-- Slide 1: Title -->
+            <div class="slide active flex-col justify-center items-center text-center p-8 bg-gradient-to-br from-blue-50 to-white">
+                <h1 class="text-5xl md:text-6xl font-extrabold text-slate-800 mb-4 tracking-tight">뉴스 기사 토픽 분석 과정</h1>
+                <p class="text-xl md:text-2xl text-slate-600">데이터 전처리부터 LDA 모델링 및 시각화까지</p>
+            </div>
+
+            <!-- Slide 2: Overall Process -->
+            <div class="slide flex-col justify-center p-8 md:p-16">
+                <h2 class="slide-title text-center">전체 분석 과정</h2>
+                <p class="slide-subtitle text-center">4단계 프로세스로 진행됩니다.</p>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 w-full">
+                    <div class="flex flex-col items-center text-center p-6 bg-slate-100 rounded-xl">
+                        <div class="text-4xl font-bold text-blue-500 mb-3 flex items-center justify-center w-16 h-16 bg-white rounded-full shadow-md">1</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">데이터 준비</h3>
+                        <p class="text-slate-600">로딩 및 전처리</p>
+                    </div>
+                    <div class="flex flex-col items-center text-center p-6 bg-slate-100 rounded-xl">
+                        <div class="text-4xl font-bold text-blue-500 mb-3 flex items-center justify-center w-16 h-16 bg-white rounded-full shadow-md">2</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">모델링 준비</h3>
+                        <p class="text-slate-600">사전과 코퍼스 생성</p>
+                    </div>
+                    <div class="flex flex-col items-center text-center p-6 bg-slate-100 rounded-xl">
+                        <div class="text-4xl font-bold text-blue-500 mb-3 flex items-center justify-center w-16 h-16 bg-white rounded-full shadow-md">3</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">LDA 모델 훈련</h3>
+                        <p class="text-slate-600">주요 토픽 추출</p>
+                    </div>
+                    <div class="flex flex-col items-center text-center p-6 bg-slate-100 rounded-xl">
+                        <div class="text-4xl font-bold text-blue-500 mb-3 flex items-center justify-center w-16 h-16 bg-white rounded-full shadow-md">4</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">결과 시각화</h3>
+                        <p class="text-slate-600">분석 결과 해석</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 3: Step 1 - Preprocessing Part 1 -->
+            <div class="slide flex-col justify-center p-8 md:p-16">
+                <h2 class="slide-title">1단계: 데이터 로딩 및 전처리</h2>
+                <p class="slide-subtitle">분석 환경 설정 및 데이터 가공</p>
+                <ul class="list-disc list-outside space-y-4 text-slate-700 text-lg ml-5">
+                    <li><strong class="text-slate-800">환경 설정:</strong> <code class="bg-slate-200 text-sm p-1 rounded">Java(JDK)</code>, <code class="bg-slate-200 text-sm p-1 rounded">pandas</code>, <code class="bg-slate-200 text-sm p-1 rounded">gensim</code> 등 분석에 필요한 라이브러리 설치</li>
+                    <li><strong class="text-slate-800">데이터 로딩:</strong> CSV 파일을 Colab 환경으로 업로드하고 <code class="bg-slate-200 text-sm p-1 rounded">pandas</code>로 DataFrame 생성</li>
+                    <li><strong class="text-slate-800">결측치 제거:</strong> 분석에 사용할 '본문' 컬럼의 비어있는 데이터 제거하여 데이터 품질 확보</li>
+                </ul>
+            </div>
+
+            <!-- Slide 4: Step 1 - Preprocessing Part 2 (Code) -->
+            <div class="slide flex-col justify-center p-8 md:p-16">
+                <h2 class="slide-title">1단계: 텍스트 정제 (Preprocessing)</h2>
+                <p class="slide-subtitle">토픽 모델링을 위한 핵심 데이터 가공 과정입니다.</p>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <ul class="list-disc list-outside space-y-4 text-slate-600 text-lg ml-5">
+                        <li><strong class="text-slate-800">특수 문자 제거:</strong> 분석에 불필요한 기호들을 제거합니다.</li>
+                        <li><strong class="text-slate-800">형태소 분석:</strong> <code class="bg-slate-200 text-sm p-1 rounded">KoNLPy (Okt)</code>를 사용하여 핵심 의미를 담은 <strong class="text-blue-600">명사</strong>만 추출합니다.</li>
+                        <li><strong class="text-slate-800">불용어/짧은 단어 제거:</strong> '은', '는', '기자' 등 의미 없는 단어 및 한 글자 단어를 제거합니다.</li>
+                    </ul>
+                    <pre><code><span class="code-comment"># 1. 한글, 영문, 숫자 외 모든 문자 제거</span>
+<span class="code-variable">doc</span> = <span class="code-variable">re</span>.<span class="code-function">sub</span>(<span class="code-string">r'[^ ㄱ-ㅣ가-힣A-Za-z0-9]'</span>, <span class="code-string">' '</span>, <span class="code-function">str</span>(<span class="code-variable">doc</span>))
+
+<span class="code-comment"># 2. 명사만 추출</span>
+<span class="code-variable">tokens</span> = <span class="code-variable">okt</span>.<span class="code-function">nouns</span>(<span class="code-variable">doc</span>)
+
+<span class="code-comment"># 3. 불용어 및 한 글자 단어 제거</span>
+<span class="code-variable">tokens</span> = [<span class="code-variable">word</span> <span class="code-keyword">for</span> <span class="code-variable">word</span> <span class="code-keyword">in</span> <span class="code-variable">tokens</span> 
+          <span class="code-keyword">if</span> <span class="code-variable">word</span> <span class="code-keyword">not in</span> <span class="code-variable">stopwords</span> <span class="code-keyword">and</span> <span class="code-function">len</span>(<span class="code-variable">word</span>) > <span class="code-number">1</span>]</code></pre>
+                </div>
+            </div>
+
+            <!-- Slide 5: Step 2 - Topic Modeling Prep -->
+            <div class="slide flex-col justify-center p-8 md:p-16">
+                <h2 class="slide-title">2단계: 토픽 모델링 준비</h2>
+                <p class="slide-subtitle">텍스트를 LDA 모델 입력 형태로 변환합니다.</p>
+                 <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <ul class="list-disc list-outside space-y-4 text-slate-600 text-lg ml-5">
+                        <li><strong class="text-slate-800">단어 사전 (Dictionary) 생성:</strong> 문서의 모든 고유 단어에 ID를 부여한 목록입니다.</li>
+                        <li><strong class="text-slate-800">단어 필터링:</strong> 너무 드물거나 자주 나타나는 단어를 제거하여 분석 정확도를 높입니다.</li>
+                        <li><strong class="text-slate-800">코퍼스 (Corpus) 생성:</strong> 각 문서를 '단어 ID'와 '출현 빈도'로 구성된 <strong class="text-blue-600">Bag-of-Words(BoW)</strong> 벡터로 변환합니다.</li>
+                    </ul>
+                    <pre><code><span class="code-comment"># 단어 사전 생성</span>
+<span class="code-variable">dictionary</span> = <span class="code-function">Dictionary</span>(<span class="code-variable">processed_docs</span>)
+
+<span class="code-comment"># 너무 드물거나(5개 미만), 자주(50% 이상) 나타나는 단어 필터링</span>
+<span class="code-variable">dictionary</span>.<span class="code-function">filter_extremes</span>(<span class="code-variable">no_below</span>=<span class="code-number">5</span>, <span class="code-variable">no_above</span>=<span class="code-number">0.5</span>)
+
+<span class="code-comment"># Bag-of-Words 코퍼스 생성</span>
+<span class="code-variable">corpus</span> = [<span class="code-variable">dictionary</span>.<span class="code-function">doc2bow</span>(<span class="code-variable">doc</span>) <span class="code-keyword">for</span> <span class="code-variable">doc</span> <span class="code-keyword">in</span> <span class="code-variable">processed_docs</span>]</code></pre>
+                </div>
+            </div>
+
+            <!-- Slide 6: Step 3 - LDA Model Training -->
+            <div class="slide flex-col justify-center p-8 md:p-16">
+                <h2 class="slide-title">3단계: LDA 모델 훈련</h2>
+                <p class="slide-subtitle">문서 집합에서 잠재된 주요 토픽을 추출합니다.</p>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <ul class="list-disc list-outside space-y-2 text-slate-600 text-lg ml-5">
+                        <li><code class="bg-slate-200 text-sm p-1 rounded">gensim.models.LdaModel</code>을 사용하여 LDA 모델을 훈련합니다.</li>
+                        <li class="!mt-4"><strong class="text-slate-800">주요 파라미터:</strong>
+                            <ul class="list-['-_'] list-inside ml-4 text-md mt-2 space-y-1">
+                                <li><code class="text-blue-600">num_topics</code>: 추출할 토픽의 개수</li>
+                                <li><code class="text-blue-600">corpus</code>: BoW 형태로 변환된 문서 데이터</li>
+                                <li><code class="text-blue-600">id2word</code>: 단어 사전</li>
+                                <li><code class="text-blue-600">passes</code>: 모델 학습 반복 횟수</li>
+                            </ul>
+                        </li>
+                    </ul>
+                     <pre><code><span class="code-comment"># 추출할 토픽 개수 설정</span>
+<span class="code-variable">num_topics</span> = <span class="code-number">8</span>
+
+<span class="code-comment"># LDA 모델 훈련</span>
+<span class="code-variable">lda_model</span> = <span class="code-function">LdaModel</span>(
+    <span class="code-variable">corpus</span>,
+    <span class="code-variable">num_topics</span>=<span class="code-variable">num_topics</span>,
+    <span class="code-variable">id2word</span>=<span class="code-variable">dictionary</span>,
+    <span class="code-variable">passes</span>=<span class="code-number">15</span>,
+    <span class="code-variable">random_state</span>=<span class="code-number">42</span>
+)</code></pre>
+                </div>
+            </div>
+
+            <!-- Slide 7: Step 4 - Visualization Part 1 -->
+            <div class="slide flex-col justify-center p-8 md:p-16">
+                <h2 class="slide-title">4단계: 결과 시각화 (pyLDAvis)</h2>
+                <p class="slide-subtitle">인터랙티브 시각화로 분석 결과를 탐색합니다.</p>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <ul class="list-disc list-outside ml-5 space-y-4 text-lg text-slate-700">
+                        <li><strong class="text-blue-600">토픽 간 거리:</strong> 원 사이의 거리가 가까울수록 토픽이 유사합니다.</li>
+                        <li><strong class="text-blue-600">토픽 크기:</strong> 원의 크기는 전체 문서에서 차지하는 비중입니다.</li>
+                        <li><strong class="text-blue-600">주요 단어:</strong> 토픽 선택 시 해당 토픽을 대표하는 단어 목록을 확인할 수 있습니다.</li>
+                    </ul>
+                    <div class="flex justify-center items-center w-full h-80 bg-slate-100 rounded-xl p-6 shadow-inner">
+                        <div class="w-full flex gap-4">
+                            <!-- Left Part: Topic Circles -->
+                            <div class="w-1/2 h-64 relative">
+                               <div class="absolute top-5 left-10 w-20 h-20 bg-blue-300 rounded-full opacity-70 flex items-center justify-center text-white font-bold">T1</div>
+                               <div class="absolute top-20 left-24 w-16 h-16 bg-sky-300 rounded-full opacity-70 flex items-center justify-center text-white font-bold">T2</div>
+                               <div class="absolute bottom-5 left-5 w-24 h-24 bg-indigo-300 rounded-full opacity-70 flex items-center justify-center text-white font-bold">T3</div>
+                            </div>
+                            <!-- Right Part: Bar Chart -->
+                            <div class="w-1/2 h-64 space-y-3 p-2 border-l border-slate-300">
+                                <p class="text-sm text-slate-500 mb-2">Topic 3 주요 단어</p>
+                                <div class="w-full space-y-3">
+                                    <div class="flex items-center"><span class="text-sm w-16">정부</span><div class="h-4 bg-red-400 rounded-sm" style="width: 80%"></div></div>
+                                    <div class="flex items-center"><span class="text-sm w-16">정책</span><div class="h-4 bg-red-400 rounded-sm" style="width: 70%"></div></div>
+                                    <div class="flex items-center"><span class="text-sm w-16">국민</span><div class="h-4 bg-red-400 rounded-sm" style="width: 65%"></div></div>
+                                    <div class="flex items-center"><span class="text-sm w-16">지원</span><div class="h-4 bg-red-400 rounded-sm" style="width: 50%"></div></div>
+                                    <div class="flex items-center"><span class="text-sm w-16">발표</span><div class="h-4 bg-red-400 rounded-sm" style="width: 45%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Step 4 - Visualization Part 2 -->
+            <div class="slide flex-col justify-center p-8 md:p-16">
+                <h2 class="slide-title">4단계: 결과 시각화 (Word Cloud)</h2>
+                <p class="slide-subtitle">직관적인 워드 클라우드로 토픽의 주제를 파악합니다.</p>
+                 <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <ul class="list-disc list-outside ml-5 space-y-4 text-lg text-slate-700">
+                        <li>각 토픽을 대표하는 주요 단어들을 시각적으로 표현합니다.</li>
+                        <li>단어의 크기가 클수록 해당 토픽에서의 중요도가 높음을 의미합니다.</li>
+                        <li>토픽의 핵심 주제를 한눈에 직관적으로 파악하는 데 도움을 줍니다.</li>
+                    </ul>
+                    <div class="flex justify-center items-center w-full h-80 bg-slate-100 rounded-xl p-6 shadow-inner relative overflow-hidden">
+                        <span class="text-4xl text-blue-600 font-bold absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2">경제</span>
+                        <span class="text-2xl text-slate-700 absolute top-1/3 left-1/4">부동산</span>
+                        <span class="text-3xl text-slate-800 absolute top-1/2 left-1/3 -translate-y-1/2">시장</span>
+                        <span class="text-xl text-slate-600 absolute bottom-1/4 left-2/3">금리</span>
+                        <span class="text-2xl text-sky-600 absolute bottom-1/3 right-1/4">투자</span>
+                         <span class="text-xl text-slate-500 absolute top-2/3 left-1/2">소비자</span>
+                    </div>
+                </div>
+            </div>
+
+             <!-- Slide 9: Conclusion -->
+            <div class="slide active flex-col justify-center items-center text-center p-8 bg-gradient-to-br from-blue-50 to-white">
+                <h1 class="text-5xl font-extrabold text-slate-800 mb-4">감사합니다</h1>
+                <p class="text-2xl text-slate-600">Q&A</p>
+            </div>
+
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-between items-center p-4 bg-slate-800">
+            <button id="prev-btn" class="px-5 py-2 bg-slate-600 text-white rounded-lg hover:bg-blue-500 transition-colors disabled:opacity-40 disabled:cursor-not-allowed font-semibold">
+                이전
+            </button>
+            <div id="slide-counter" class="text-white text-sm font-medium tracking-wider"></div>
+            <button id="next-btn" class="px-5 py-2 bg-slate-600 text-white rounded-lg hover:bg-blue-500 transition-colors disabled:opacity-40 disabled:cursor-not-allowed font-semibold">
+                다음
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const slideCounter = document.getElementById('slide-counter');
+        let currentSlide = 0;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) {
+                    slide.classList.add('active');
+                }
+            });
+            updateNav();
+        }
+
+        function updateNav() {
+            slideCounter.textContent = `페이지 ${currentSlide + 1} / ${slides.length}`;
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        });
+
+        // Initialize
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
+
+
